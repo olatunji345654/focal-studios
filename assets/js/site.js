@@ -9,3 +9,7 @@ async function loadPublic(){if(!db)return;const pg=document.getElementById("port
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 loadPublic();
 const bf=document.getElementById("bookingForm");if(bf)bf.addEventListener("submit",async e=>{e.preventDefault();const msg=document.getElementById("bookingMessage"),v=Object.fromEntries(new FormData(bf).entries());if(!db){msg.textContent="Booking database is not connected yet. Please use WhatsApp +234 802 505 2318 for enquiries.";return;}const {error}=await db.from("bookings").insert([{...v,status:"pending"}]);if(error){msg.textContent="We could not send your request. Please contact us on WhatsApp.";return;}msg.textContent="Your enquiry has been received. Your date is not confirmed until Focal Studios contacts you.";bf.reset();});
+
+// Dynamic service pricing: the CEO manages these records from the admin dashboard.
+async function loadServicePrices(){if(!db)return;const containers=document.querySelectorAll("[data-service-prices]");for(const el of containers){const key=el.dataset.servicePrices;const {data,error}=await db.from("service_prices").select("item_name,price_text").eq("service_key",key).eq("published",true).order("sort_order");if(!error&&data&&data.length){el.innerHTML=data.map(x=>`<div class="price-card"><span>${safe(x.item_name)}</span><b>${safe(x.price_text)}</b></div>`).join("");}}}
+loadServicePrices();
